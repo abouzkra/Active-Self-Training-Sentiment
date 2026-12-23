@@ -58,7 +58,7 @@ class LogRegClassifierConfig(BaseModel):
     class_weight: Literal["balanced", "none"]
 
     @model_validator(mode="after")
-    def validate_solver_penalty(self) -> "LogRegClassifierConfig":
+    def validate_solver_penalty(self) -> Self:
         supported = SOLVER_PENALTY_MAP[self.solver]
         if self.penalty not in supported:
             raise ValueError(

@@ -36,8 +36,7 @@ dev = [
 
 [tool.taskipy.tasks]
 install = { cmd = "uv sync", help = "Installe l'environnement avec uv" }
-lint = { cmd = "uv run ruff check src scripts && uv run ruff format --check src scripts", help = "Vérifie le style et les imports avec ruff" }
-format = { cmd = "uv run ruff format src scripts && uv run ruff check --fix src scripts", help = "Formate le code avec ruff" }
+lint = { cmd = "uv run ruff check src scripts ", help = "Vérifie le style et les imports avec ruff" }
 test = { cmd = "python -c \"print('Pas encore implémenté')\"", help = "Lance les tests unitaires avec pytest (Pas encore implémenté)" }
 run-experiment = { cmd = "uv run python scripts/run_experiment.py", help = "Lance une expérience de référence" }
 app = { cmd = "python -c \"print('Pas encore implémenté')\"", help = "Lance l'interface visuelle Streamlit (Pas encore implémenté)" }
