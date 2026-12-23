@@ -1,1 +1,15 @@
-# Configuration dédiée au biais de confirmation & calibration
+{
+  "enabled": true,
+  "calibration": {
+    "method": "temperature_scaling",
+    "n_bins_ece": 15,
+    "fit_on_validation": true
+  },
+  "pseudo_labeling": {
+    "mode": "hard",
+    "confidence_threshold": 0.9,
+    "max_pseudo_labels_per_round": 500,
+    "loss_weight": 0.5,
+    "re_label_each_round": true
+  }
+}
