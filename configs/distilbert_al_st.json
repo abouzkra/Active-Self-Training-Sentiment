@@ -1,1 +1,11 @@
-# Configuration pour le modèle principal DistilBERT + Active Learning + Self-training
+{
+  "architecture": "distilbert",
+  "model_name": "distilbert-base-uncased",
+  "max_length": 128,
+  "batch_size": 16,
+  "epochs": 4,
+  "learning_rate": 2e-5,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "dropout": 0.2
+}

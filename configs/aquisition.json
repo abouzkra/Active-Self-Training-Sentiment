@@ -1,0 +1,8 @@
+{
+  "strategy": "margin",
+  "alpha_uncertainty": 0.5,
+  "distance_metric": "cosine",
+  "pool_subsample_size": 5000,
+  "batch_mode": "greedy",
+  "epsilon_tie_break": 1e-6
+}
