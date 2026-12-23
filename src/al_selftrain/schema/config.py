@@ -1,5 +1,5 @@
 """Module pour l'implémentation des modèles de validation des configurations."""
-from typing import Literal
+from typing import Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -25,22 +25,18 @@ class TFIDFConfig(BaseModel):
     min_df: PositiveInt
     sublinear_tf: bool
 
-    @model_validator
-    def validate_ngram_range(
-        cls, v: tuple[PositiveInt, PositiveInt]
-    ) -> tuple[PositiveInt, PositiveInt]:
-        if v[0] > v[1]:
+    @model_validator(mode="after")
+    def validate_ngram_range(self) -> Self:
+        if self.ngram_range[0] > self.ngram_range[1]:
             raise ValueError("ngram_range[0] doit être inférieur ou égal à ngram_range[1]")
-        return v
+        return self
 
 
-SOLVER_PENALTY_MAP: dict[str, set[str | None]] = {
-    "lbfgs": {"l2", None},
+SOLVER_PENALTY_MAP: dict[str, set[str]] = {
+    "lbfgs": {"l2", "none"},
     "liblinear": {"l1", "l2"},
-    "newton-cg": {"l2", None},
-    "newton-cholesky": {"l2", None},
-    "sag": {"l2", None},
-    "saga": {"l1", "l2", "elasticnet", None},
+    "newton-cg": {"l2", "none"},
+    "newton-cholesky": {"l2", "none"},
 }
 
 
@@ -141,7 +137,7 @@ class PseudoLabelingConfig(BaseModel):
     """
 
     mode: Literal["hard", "soft"]
-    confidence_threshold: PositiveFloat
+    confidence_threshold: float = Field(gt=0., le=1.)
     max_pseudo_labels_per_round: PositiveInt
     loss_weight: PositiveFloat
     re_label_each_round: bool
@@ -175,7 +171,7 @@ class AcquisitionConfig(BaseModel):
     """
 
     strategy: Literal["random", "entropy", "margin", "k_center", "hybrid"]
-    alpha_uncertainty: PositiveFloat = Field(min=0.0, max=1.0)
+    alpha_uncertainty: float = Field(min=0.0, max=1.0)
     distance_metric: Literal["euclidean", "cosine", "manhattan", "minkowski"]
     pool_subsample_size: PositiveInt
     batch_mode: Literal["greedy", "top_k", "soft_sampling"]
