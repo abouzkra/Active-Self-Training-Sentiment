@@ -18,15 +18,24 @@ class Split:
     _len: int = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
+        """Initialise la longueur du Split."""
         if len(self.texts) != len(self.labels):
             raise ValueError("Il faut une étiquette par texte.")
         object.__setattr__(self, "_len", len(self.texts))
 
     def __len__(self) -> int:
+        """Retourne la longueur du Split."""
         return self._len
 
     def subset(self, indices: np.ndarray) -> Split:
-        """Garde seulement les tweets aux positions données."""
+        """Garde seulement les tweets aux positions données.
+
+        Args:
+            indices: Les indices des tweets à garder.
+
+        Returns:
+            Split: Le Split avec les tweets sélectionnés.
+        """
         return Split(
             [self.texts[i] for i in indices], self.labels[indices]
         )
