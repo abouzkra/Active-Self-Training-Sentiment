@@ -1,6 +1,6 @@
 """Structures pour les données de sentiment."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -14,17 +14,22 @@ class Split:
 
     texts: list[str]
     labels: np.ndarray
+    # Cache la longueur pour éviter de recalculer à chaque fois.
+    _len: int = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if len(self.texts) != len(self.labels):
             raise ValueError("Il faut une étiquette par texte.")
+        object.__setattr__(self, "_len", len(self.texts))
 
     def __len__(self) -> int:
-        return len(self.texts)
+        return self._len
 
     def subset(self, indices: np.ndarray) -> Split:
         """Garde seulement les tweets aux positions données."""
-        return Split([self.texts[i] for i in indices], self.labels[indices])
+        return Split(
+            [self.texts[i] for i in indices], self.labels[indices]
+        )
 
 
 @dataclass(frozen=True)

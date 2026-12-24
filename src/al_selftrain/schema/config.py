@@ -71,7 +71,7 @@ class LogRegClassifierConfig(BaseModel):
 class BaselineModelConfig(BaseModel):
     """Configuration du modèle de base TF-IDF + Régression logistique.
 
-    
+
     Attributes:
         architecture: nom de l'architecture du modèle
             (TF-IDF + Régression logistique).
@@ -171,7 +171,7 @@ class AcquisitionConfig(BaseModel):
     """
 
     strategy: Literal["random", "entropy", "margin", "k_center", "hybrid"]
-    alpha_uncertainty: float = Field(min=0.0, max=1.0)
+    alpha_uncertainty: float = Field(gt=0.0, lt=1.0)
     distance_metric: Literal["euclidean", "cosine", "manhattan", "minkowski"]
     pool_subsample_size: PositiveInt
     batch_mode: Literal["greedy", "top_k", "soft_sampling"]

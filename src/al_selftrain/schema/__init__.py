@@ -7,11 +7,14 @@ from .config import (
     DistilBertConfig,
     TrainingLoopConfig,
 )
+from .data import SentimentData, Split
 
 __all__ = [
     "AcquisitionConfig",
     "BaselineModelConfig",
     "CalibrationBiasConfig",
     "DistilBertConfig",
+    "SentimentData",
+    "Split",
     "TrainingLoopConfig",
 ]
