@@ -2,6 +2,7 @@
 from typing import Sequence
 
 import numpy as np
+from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
@@ -28,8 +29,12 @@ class BaselineModel(BaseModel):
         self.classifier = LogisticRegression(
             **config.classifier.model_dump()
         )
+        # self.lsa = TruncatedSVD(
+        #     n_components=10, random_state=42
+        # )
         self.pipeline = Pipeline([
             ('tfidf', self.tfidf),
+            # ('lsa', self.lsa),
             ('classifier', self.classifier),
         ])
       
@@ -63,3 +68,8 @@ class BaselineModel(BaseModel):
         """Prédit les probabilités de chaque classe pour les textes donnés."""
         check_is_fitted(self.pipeline)
         return self.pipeline.predict_proba(texts)
+
+    def score(self, texts: list[str], labels: Sequence[int] | np.ndarray) -> float:
+        """Évalue le modèle sur les données fournies."""
+        check_is_fitted(self.pipeline)
+        return self.pipeline.score(texts, labels)

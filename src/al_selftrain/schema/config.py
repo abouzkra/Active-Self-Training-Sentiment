@@ -26,6 +26,7 @@ class TFIDFConfig(BaseModel):
     max_features: PositiveInt
     min_df: PositiveInt
     sublinear_tf: bool
+    stop_words: Literal["english"] | None = None
 
     @model_validator(mode="after")
     def validate_ngram_range(self) -> Self:
@@ -62,7 +63,7 @@ class LogRegClassifierConfig(BaseModel):
     l1_ratio: NonNegativeFloat = Field(ge=0.0, le=1.0)
     solver: Literal["lbfgs", "liblinear", "newton-cg", "newton-cholesky"]
     max_iter: PositiveInt
-    class_weight: Literal["balanced", "none"]
+    class_weight: Literal["balanced"] | None = None
 
     @model_validator(mode="after")
     def validate_solver_penalty(self) -> Self:
