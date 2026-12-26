@@ -6,6 +6,7 @@ from .config import (
     CalibrationBiasConfig,
     DistilBertConfig,
     TrainingLoopConfig,
+    load_config,
 )
 from .data import SentimentData, Split
 
@@ -17,4 +18,5 @@ __all__ = [
     "SentimentData",
     "Split",
     "TrainingLoopConfig",
+    "load_config",
 ]
