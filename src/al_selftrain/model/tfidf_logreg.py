@@ -2,7 +2,6 @@
 from typing import Sequence
 
 import numpy as np
-from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
@@ -13,7 +12,7 @@ from al_selftrain.schema.config import BaselineModelConfig
 
 
 class BaselineModel(BaseModel):
-    """Modele de classification TF-IDF + Logistic Regression.
+    """Modèle de classification TF-IDF + Logistic Regression.
 
     Attributes:
         config: configuration du modèle.
