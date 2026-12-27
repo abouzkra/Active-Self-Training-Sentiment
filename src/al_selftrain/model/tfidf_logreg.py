@@ -1,5 +1,5 @@
 """Implémentation du modèle TF-IDF + Logistic Regression."""
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
