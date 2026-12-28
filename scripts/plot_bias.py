@@ -28,6 +28,8 @@ fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
 for ax, (column, title) in zip(axes, PANELS.items(), strict=True):
     for name, (label, color) in STYLES.items():
         mean = runs[runs["variant"] == name].groupby("budget")[column].mean()
+        if mean.empty:
+            continue
         ax.plot(mean.index, mean, color=color, label=label, linewidth=2, marker="o")
     ax.set_title(title, fontsize=10)
     ax.set_xlabel("Nombre d'étiquettes")
