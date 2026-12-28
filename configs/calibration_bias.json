@@ -7,9 +7,9 @@
   },
   "pseudo_labeling": {
     "mode": "hard",
-    "confidence_threshold": 0.9,
+    "confidence_threshold": 0.8,
     "max_pseudo_labels_per_round": 500,
-    "loss_weight": 0.5,
+    "loss_weight": 0.3,
     "re_label_each_round": true
   }
 }

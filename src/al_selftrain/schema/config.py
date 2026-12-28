@@ -21,11 +21,13 @@ class TFIDFConfig(BaseModel):
         min_df: fréquence minimale d'un mot pour qu'il soit inclus dans le
             vocabulaire.
         sublinear_tf: si True, utilise la transformation sublinéaire TF.
+        lsa_components: nombre de dimensions gardées par la LSA.
     """
     ngram_range: tuple[PositiveInt, PositiveInt]
     max_features: PositiveInt
     min_df: PositiveInt
     sublinear_tf: bool
+    lsa_components: PositiveInt
     stop_words: Literal["english"] | None = None
 
     @model_validator(mode="after")
@@ -52,9 +54,8 @@ class LogRegClassifierConfig(BaseModel):
     """Configuration du classifieur de régression logistique.
 
     Attributes:
-        C: paramètre de régularisation.
-        penalty: type de pénalité à utiliser pour l'optimisation
-            (l2 par défaut).
+        alpha: force de la régularisation (remplace C).
+        l1_ratio: part de pénalité L1 (0 = L2 seule).
         solver: solveur à utiliser pour l'optimisation.
         max_iter: nombre maximum d'itérations pour l'optimisation.
         class_weight: poids des classes pour l'optimisation.
@@ -76,8 +77,8 @@ class LogRegClassifierConfig(BaseModel):
         supported = SOLVER_L1_RATIO_MAP[self.solver]
         if self.l1_ratio not in supported:
             raise ValueError(
-                f"Le solveur '{self.solver}' ne supporte pas l1_ratio='{self.penalty}'. "
-                f"Pénalités autorisées pour ce solveur : {supported}."
+                f"Le solveur '{self.solver}' ne supporte pas l1_ratio='{self.l1_ratio}'. "
+                f"Valeurs autorisées pour ce solveur : {supported}."
             )
         return self
 
@@ -107,6 +108,7 @@ class DistilBertConfig(BaseModel):
         max_length: longueur maximale des séquences d'entrée.
         batch_size: taille des lots d'entraînement.
         epochs: nombre d'époques d'entraînement.
+        min_steps: nombre minimal de pas, pour les petits budgets.
         learning_rate: taux d'apprentissage.
         weight_decay: poids de la régularisation.
         warmup_ratio: ratio d'époques pour le warmup.
@@ -118,10 +120,11 @@ class DistilBertConfig(BaseModel):
     max_length: PositiveInt
     batch_size: PositiveInt
     epochs: PositiveInt
+    min_steps: PositiveInt
     learning_rate: PositiveFloat
     weight_decay: PositiveFloat
-    warmup_ratio: PositiveFloat
-    dropout: PositiveFloat
+    warmup_ratio: float = Field(ge=0.0, lt=1.0)
+    dropout: float = Field(ge=0.0, lt=1.0)
 
 
 class CalibrationConfig(BaseModel):
@@ -196,9 +199,7 @@ class TrainingLoopConfig(BaseModel):
     """Configuration de la boucle d'entraînement.
 
     Attributes:
-        initial_labeled_size: taille initiale du jeu de données labelisé.
-        query_batch_size: taille du batch pour les requêtes d'annotation.
-        max_labeled_budget: budget maximal de labelisation.
+        budgets: nombres d'étiquettes à tester, du plus petit au plus grand.
         self_training_rounds_per_al_step: nombre de rounds de self-training
             par étape d'AL.
         reset_model_weights_each_step: active le réinitialisation des poids
@@ -207,13 +208,17 @@ class TrainingLoopConfig(BaseModel):
         early_stopping_patience: patience pour l'arrêt anticipé.
     """
 
-    initial_labeled_size: PositiveInt
-    query_batch_size: PositiveInt
-    max_labeled_budget: PositiveInt
+    budgets: list[PositiveInt] = Field(min_length=1)
     self_training_rounds_per_al_step: PositiveInt
     reset_model_weights_each_step: bool
     seeds: list[int]
     early_stopping_patience: PositiveInt
+
+    @model_validator(mode="after")
+    def validate_budgets(self) -> Self:
+        if self.budgets != sorted(set(self.budgets)):
+            raise ValueError("Les budgets doivent être croissants, sans doublon.")
+        return self
 
 
 def load_config[T: BaseModel](path: str, schema: type[T]) -> T:

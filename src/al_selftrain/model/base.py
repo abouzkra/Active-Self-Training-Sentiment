@@ -1,6 +1,8 @@
 """Interface pour les modèles de classification."""
+
 from abc import ABC, abstractmethod
-from typing import Sequence
+from collections.abc import Sequence
+from typing import Self
 
 import numpy as np
 
@@ -18,15 +20,15 @@ class BaseModel(ABC):
         Returns:
             np.ndarray: Tableau des vecteurs d'embeddings.
         """
-    
+
     @abstractmethod
     def fit(
         self,
         texts: list[str],
         labels: Sequence[int] | np.ndarray,
         sample_weight: np.ndarray | None = None,
-    ) -> None:
-        """Entraine le modèle sur les données fournies.
+    ) -> Self:
+        """Entraine le modèle depuis zéro sur les données fournies.
 
         Arguments:
             texts: Liste des textes à entrainer.
@@ -34,12 +36,13 @@ class BaseModel(ABC):
             sample_weight: Liste des poids des échantillons (optionnel).
         """
 
-    def predict_probs(self, texts: list[str]) -> np.ndarray:
+    @abstractmethod
+    def predict_proba(self, texts: list[str]) -> np.ndarray:
         """Prédit les probabilités de chaque classe pour les textes fournis.
 
         Arguments:
             texts: Liste des textes à prédire.
 
         Returns:
-            np.ndarray: Tableau des probabilités pour chaque classe.
+            np.ndarray: Probabilités, forme (n, 3), colonnes dans l'ordre 0, 1, 2.
         """

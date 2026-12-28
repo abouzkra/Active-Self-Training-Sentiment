@@ -1,9 +1,7 @@
 {
-  "initial_labeled_size": 100,
-  "query_batch_size": 100,
-  "max_labeled_budget": 1500,
+  "budgets": [100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000],
   "self_training_rounds_per_al_step": 1,
   "reset_model_weights_each_step": true,
-  "seeds": [42, 123, 2026],
+  "seeds": [0, 1, 2, 3, 4],
   "early_stopping_patience": 2
 }
