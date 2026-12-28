@@ -1,0 +1,10 @@
+model,variant,seed,budget,val_macro_f1,val_accuracy,val_ece,test_macro_f1,test_accuracy,test_ece,pseudo_count_1,pseudo_accuracy_1,pseudo_count_2,pseudo_accuracy_2,pseudo_count_3,pseudo_accuracy_3,persistence
+distilbert,balanced_topk,0,100,52.83,54.25,30.15,53.1,53.25,29.03,33,66.67,66,63.64,99,66.67,100.0
+distilbert,balanced_topk,0,500,62.93,64.7,8.04,64.8,65.11,4.3,168,90.48,333,86.19,501,84.23,100.0
+distilbert,balanced_topk,0,2000,65.98,67.35,18.7,66.03,66.14,18.2,666,88.59,1332,82.88,2001,77.56,100.0
+distilbert,balanced_topk,1,100,54.89,57.45,28.04,57.0,59.66,25.89,33,78.79,66,80.3,99,74.75,100.0
+distilbert,balanced_topk,1,500,59.53,61.9,9.14,63.44,65.39,5.59,168,87.5,333,83.78,501,83.23,100.0
+distilbert,balanced_topk,1,2000,64.65,66.7,18.9,67.69,68.24,16.96,666,83.48,1332,81.46,2001,79.11,100.0
+distilbert,balanced_topk,2,100,48.54,51.25,35.85,46.57,46.76,37.86,33,75.76,66,69.7,99,68.69,100.0
+distilbert,balanced_topk,2,500,60.05,61.6,8.64,61.33,62.94,5.33,168,89.29,333,85.59,501,82.04,100.0
+distilbert,balanced_topk,2,2000,65.04,66.9,18.14,64.02,64.4,17.85,666,86.34,1332,80.86,2001,77.31,100.0
