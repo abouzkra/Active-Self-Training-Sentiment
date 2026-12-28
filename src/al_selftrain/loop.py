@@ -13,15 +13,23 @@ from al_selftrain.acquisition.uncertainty import select_entropy, select_margin
 from al_selftrain.data.pool import Pool
 from al_selftrain.metrics import evaluate
 from al_selftrain.model.base import BaseModel
+from al_selftrain.schema.config import AcquisitionConfig
 from al_selftrain.schema.data import SentimentData, Split
 
-# Une stratégie reçoit (modèle, train, pool, nombre, hasard)
+# Une stratégie reçoit (modèle, train, pool, nombre, hasard, réglages)
 # et renvoie les positions des tweets à étiqueter.
-Strategy = Callable[[BaseModel, Split, Pool, int, np.random.Generator], np.ndarray]
+Strategy = Callable[
+    [BaseModel, Split, Pool, int, np.random.Generator, AcquisitionConfig], np.ndarray
+]
 
 
 def select_random(
-    model: BaseModel, train: Split, pool: Pool, count: int, rng: np.random.Generator
+    model: BaseModel,
+    train: Split,
+    pool: Pool,
+    count: int,
+    rng: np.random.Generator,
+    config: AcquisitionConfig,
 ) -> np.ndarray:
     """Choisit des tweets au hasard : c'est la référence."""
     return rng.choice(pool.unlabeled, count, replace=False)
@@ -66,6 +74,8 @@ def run_trajectory(
     budgets: list[int],
     seed: int,
     folder: Path,
+    acquisition: AcquisitionConfig,
+    bins: int = 15,
 ) -> None:
     """Entraîne à chaque budget et écrit une ligne par budget."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -90,7 +100,7 @@ def run_trajectory(
         model.fit(train.texts, train.labels)
         row = run | {"budget": budget}
         for name, split in (("val", data.validation), ("test", data.test)):
-            scores = evaluate(split.labels, model.predict_proba(split.texts))
+            scores = evaluate(split.labels, model.predict_proba(split.texts), bins)
             row |= {f"{name}_{key}": round(v, 2) for key, v in scores.items()}
 
         if step + 1 < len(budgets):
@@ -102,7 +112,9 @@ def run_trajectory(
             )
             count = budgets[step + 1] - budget
             rng = np.random.default_rng([seed, budget])
-            chosen = STRATEGIES[strategy](model, data.train, pool, count, rng)
+            chosen = STRATEGIES[strategy](
+                model, data.train, pool, count, rng, acquisition
+            )
             pool.acquire(chosen)  # refuse un doublon ou un tweet hors du pool
             # Pool trie les positions ; order garde l'ordre des choix.
             order = np.concatenate([labeled, chosen])

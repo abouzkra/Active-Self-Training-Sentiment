@@ -4,6 +4,7 @@ import numpy as np
 
 from al_selftrain.data.pool import Pool
 from al_selftrain.model.base import BaseModel
+from al_selftrain.schema.config import AcquisitionConfig
 from al_selftrain.schema.data import Split
 
 
@@ -22,7 +23,12 @@ def select_most_uncertain(score):
     """Fabrique une stratégie : les tweets au score le plus grand."""
 
     def select(
-        model: BaseModel, train: Split, pool: Pool, count: int, rng: np.random.Generator
+        model: BaseModel,
+        train: Split,
+        pool: Pool,
+        count: int,
+        rng: np.random.Generator,
+        config: AcquisitionConfig,
     ) -> np.ndarray:
         probabilities = model.predict_proba(train.subset(pool.unlabeled).texts)
         order = np.argsort(-score(probabilities), kind="stable")

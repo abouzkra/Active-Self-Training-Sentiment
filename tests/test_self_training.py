@@ -39,3 +39,12 @@ def test_rounds_and_weights():
     assert [size for size, _ in model.calls] == [9, 12, 15, 18]
     weights = model.calls[-1][1]
     assert weights[:9].tolist() == [1] * 9 and weights[9:].tolist() == [0.3] * 9
+
+
+def test_threshold_is_used():
+    labeled = Split(["a"] * 9, np.arange(9) % 3)
+    for threshold, kept in ((0.4, 50), (0.6, 0)):
+        history = self_train(
+            FakeModel(), labeled, ["b"] * 50, "threshold", threshold=threshold
+        )
+        assert len(history[-1]["chosen"]) == kept

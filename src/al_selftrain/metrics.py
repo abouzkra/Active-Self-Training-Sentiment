@@ -19,7 +19,9 @@ def calibration_error(
     return 100 * float(total)
 
 
-def evaluate(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, float]:
+def evaluate(
+    labels: np.ndarray, probabilities: np.ndarray, bins: int = 15
+) -> dict[str, float]:
     """Macro-F1, exactitude et ECE, en pourcentage."""
     predictions = probabilities.argmax(axis=1)
     macro_f1 = f1_score(
@@ -28,5 +30,5 @@ def evaluate(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, float]:
     return {
         "macro_f1": 100 * float(macro_f1),
         "accuracy": 100 * float(accuracy_score(labels, predictions)),
-        "ece": calibration_error(labels, probabilities),
+        "ece": calibration_error(labels, probabilities, bins),
     }

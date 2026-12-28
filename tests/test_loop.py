@@ -5,8 +5,10 @@ import pandas as pd
 import pytest
 
 from al_selftrain.loop import run_trajectory
+from al_selftrain.schema.config import AcquisitionConfig
 from al_selftrain.schema.data import SentimentData, Split
 
+CONFIG = AcquisitionConfig(alpha_uncertainty=0.5, pool_subsample_size=5000)
 BUDGETS = [10, 20, 40]
 
 
@@ -33,7 +35,7 @@ def small_data() -> SentimentData:
 
 
 def run(model, folder):
-    run_trajectory("fake", model, "random", small_data(), BUDGETS, 0, folder)
+    run_trajectory("fake", model, "random", small_data(), BUDGETS, 0, folder, CONFIG)
     return pd.read_csv(folder / "runs.csv").drop(columns="seconds")
 
 

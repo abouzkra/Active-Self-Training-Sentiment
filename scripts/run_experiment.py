@@ -9,7 +9,9 @@ from al_selftrain.data.loader import load_data
 from al_selftrain.loop import STRATEGIES, run_trajectory
 from al_selftrain.model.tfidf_logreg import BaselineModel
 from al_selftrain.schema.config import (
+    AcquisitionConfig,
     BaselineModelConfig,
+    CalibrationBiasConfig,
     DistilBertConfig,
     TrainingLoopConfig,
     load_config,
@@ -18,6 +20,8 @@ from al_selftrain.schema.config import (
 
 def main() -> None:
     loop = load_config("configs/loop.json", TrainingLoopConfig)
+    acquisition = load_config("configs/acquisition.json", AcquisitionConfig)
+    bias = load_config("configs/calibration_bias.json", CalibrationBiasConfig)
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=["tfidf", "distilbert"], default="tfidf")
     parser.add_argument(
@@ -39,7 +43,15 @@ def main() -> None:
         for seed in args.seeds:
             model = tfidf if args.model == "tfidf" else DistilBert(config, seed)
             run_trajectory(
-                args.model, model, strategy, data, args.budgets, seed, args.output
+                args.model,
+                model,
+                strategy,
+                data,
+                args.budgets,
+                seed,
+                args.output,
+                acquisition,
+                bias.n_bins_ece,
             )
 
     runs = pd.read_csv(args.output / "runs.csv")

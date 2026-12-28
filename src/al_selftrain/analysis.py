@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+from scipy.stats import t
 
 
 def area_under_curve(budgets: np.ndarray, scores: np.ndarray) -> float:
@@ -18,6 +19,26 @@ def gaps_per_seed(runs: pd.DataFrame, column: str = "test_macro_f1") -> pd.DataF
         .unstack("strategy")
     )
     return areas.drop(columns="random").sub(areas["random"], axis=0)
+
+
+def confidence_interval(gaps: pd.DataFrame, level: float = 0.95) -> pd.DataFrame:
+    """Intervalle de Student de l'écart moyen, avec une valeur par graine.
+
+    L'écart est clair si l'intervalle ne contient pas 0. Avec 3 à 5 graines,
+    l'intervalle est large : ne pas conclure n'est pas prouver l'égalité.
+    """
+    n = gaps.count()
+    margin = t.ppf((1 + level) / 2, n - 1) * gaps.std() / np.sqrt(n)
+    low, high = gaps.mean() - margin, gaps.mean() + margin
+    return pd.DataFrame(
+        {
+            "moyenne": gaps.mean(),
+            "bas": low,
+            "haut": high,
+            "graines gagnées": gaps.gt(0).sum(),
+            "clair": np.where((low > 0) | (high < 0), "oui", "non"),
+        }
+    )
 
 
 def optimal_budget(budgets: np.ndarray, scores: np.ndarray) -> int:

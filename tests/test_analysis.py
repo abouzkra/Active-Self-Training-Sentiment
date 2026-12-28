@@ -6,6 +6,7 @@ import pytest
 
 from al_selftrain.analysis import (
     area_under_curve,
+    confidence_interval,
     error_persistence,
     gaps_per_seed,
     optimal_budget,
@@ -45,3 +46,11 @@ def test_calibration_error():
     labels = np.array([0] * 8 + [1] * 2)
     assert calibration_error(labels, probabilities) == pytest.approx(0)
     assert calibration_error(np.zeros(10, int), probabilities) == pytest.approx(20)
+
+
+def test_confidence_interval():
+    gaps = pd.DataFrame({"claire": [1.0, 2.0, 3.0, 2.0], "bruit": [-1.0, 1.0, -2, 2]})
+    table = confidence_interval(gaps)
+    # t(0,975 ; 3 degrés) = 3,182 et écart-type / racine(4) = 0,408
+    assert table.loc["claire", "bas"] == pytest.approx(2 - 3.182 * 0.4082, abs=1e-3)
+    assert table["clair"].tolist() == ["oui", "non"]

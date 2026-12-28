@@ -12,6 +12,7 @@ from al_selftrain.metrics import evaluate
 from al_selftrain.model.tfidf_logreg import BaselineModel
 from al_selftrain.schema.config import (
     BaselineModelConfig,
+    CalibrationBiasConfig,
     DistilBertConfig,
     TrainingLoopConfig,
     load_config,
@@ -21,6 +22,8 @@ from al_selftrain.training.self_training import VARIANTS, self_train
 
 def main() -> None:
     loop = load_config("configs/loop.json", TrainingLoopConfig)
+    bias = load_config("configs/calibration_bias.json", CalibrationBiasConfig)
+    pseudo = bias.pseudo_labeling
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=["tfidf", "distilbert"], default="tfidf")
     parser.add_argument("--variants", nargs="+", default=VARIANTS, choices=VARIANTS)
@@ -57,11 +60,21 @@ def main() -> None:
                     rng = np.random.default_rng([seed, budget])
                     rest = rng.choice(rest, args.pool_size, replace=False)
                 pool = data.train.subset(rest)
-                history = self_train(model, labeled, pool.texts, variant)
+                history = self_train(
+                    model,
+                    labeled,
+                    pool.texts,
+                    variant,
+                    pseudo.rounds,
+                    pseudo.loss_weight,
+                    pseudo.confidence_threshold,
+                )
 
                 row = run | {"budget": budget}
                 for name, split in (("val", data.validation), ("test", data.test)):
-                    scores = evaluate(split.labels, model.predict_proba(split.texts))
+                    scores = evaluate(
+                        split.labels, model.predict_proba(split.texts), bias.n_bins_ece
+                    )
                     row |= {f"{name}_{k}": round(v, 2) for k, v in scores.items()}
                 for t, step in enumerate(history, start=1):
                     correct = step["labels"] == pool.labels[step["chosen"]]

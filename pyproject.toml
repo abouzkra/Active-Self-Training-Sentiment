@@ -43,5 +43,4 @@ install = { cmd = "uv sync", help = "Installe l'environnement avec uv" }
 lint = { cmd = "uv run ruff check src scripts ", help = "Vérifie le style et les imports avec ruff" }
 test = { cmd = "uv run pytest", help = "Lance les tests unitaires avec pytest" }
 run-experiment = { cmd = "uv run python scripts/run_experiment.py", help = "Lance une expérience de référence" }
-app = { cmd = "python -c \"print('Pas encore implémenté')\"", help = "Lance l'interface visuelle Streamlit (Pas encore implémenté)" }
 clean = { cmd = "python -c \"import pathlib, shutil; root = pathlib.Path('.'); [shutil.rmtree(root / d, ignore_errors=True) for d in ('.venv', 'build', 'dist')]; caches = {'__pycache__', '.pytest_cache', '.ruff_cache', '.mypy_cache'}; [shutil.rmtree(p, ignore_errors=True) for p in root.rglob('*') if p.is_dir() and p.name in caches]\"", help = "Supprime .venv, build/dist et les caches Python (Linux et Windows)" }

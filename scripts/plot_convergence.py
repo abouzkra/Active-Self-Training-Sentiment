@@ -22,7 +22,8 @@ data = load_data()
 config = load_config("configs/baseline_tfidf_reg.json", BaselineModelConfig)
 model = BaselineModel(config, data.train.texts)
 train = data.train.subset(Pool.from_split(data.train, 500, 0, stratified=False).labeled)
-problem = SoftmaxProblem(model.embed(train.texts), train.labels)
+model.fit(train.texts, train.labels)
+problem = SoftmaxProblem(model.tfidf.transform(train.texts).toarray(), train.labels)
 
 best = lbfgs(problem, 500)[0][-1]  # valeur minimale, prise comme référence
 curves = {

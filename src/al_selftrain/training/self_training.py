@@ -35,6 +35,7 @@ def self_train(
     variant: str,
     rounds: int = 3,
     weight: float = 0.3,
+    threshold: float = 0.8,
 ) -> list[dict[str, np.ndarray]]:
     """Entraîne le modèle ; renvoie les pseudo-étiquettes de chaque tour."""
     model.fit(labeled.texts, labeled.labels)
@@ -42,7 +43,7 @@ def self_train(
     for t in range(1, rounds + 1):
         probabilities = model.predict_proba(pool_texts)
         predicted = probabilities.argmax(axis=1)
-        chosen = choose(probabilities, variant, round(t * len(labeled) / 9))
+        chosen = choose(probabilities, variant, round(t * len(labeled) / 9), threshold)
         history.append(
             {"chosen": chosen, "labels": predicted[chosen], "all": predicted}
         )

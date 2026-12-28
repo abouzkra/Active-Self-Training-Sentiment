@@ -1,4 +1,5 @@
 """Module pour l'implémentation des modèles de validation des configurations."""
+
 from pathlib import Path
 from typing import Literal, Self
 
@@ -12,7 +13,7 @@ from pydantic import (
 )
 
 
-class TFIDFConfig(BaseModel):
+class TFIDFConfig(BaseModel, extra="forbid"):
     """Configuration du modèle TF-IDF.
 
     Attributes:
@@ -21,19 +22,20 @@ class TFIDFConfig(BaseModel):
         min_df: fréquence minimale d'un mot pour qu'il soit inclus dans le
             vocabulaire.
         sublinear_tf: si True, utilise la transformation sublinéaire TF.
-        lsa_components: nombre de dimensions gardées par la LSA.
     """
+
     ngram_range: tuple[PositiveInt, PositiveInt]
     max_features: PositiveInt
     min_df: PositiveInt
     sublinear_tf: bool
-    lsa_components: PositiveInt
     stop_words: Literal["english"] | None = None
 
     @model_validator(mode="after")
     def validate_ngram_range(self) -> Self:
         if self.ngram_range[0] > self.ngram_range[1]:
-            raise ValueError("ngram_range[0] doit être inférieur ou égal à ngram_range[1]")
+            raise ValueError(
+                "ngram_range[0] doit être inférieur ou égal à ngram_range[1]"
+            )
         return self
 
 
@@ -50,7 +52,8 @@ UNREGULARIZED_SOLVERS: set[str] = {
     "newton-cholesky",
 }
 
-class LogRegClassifierConfig(BaseModel):
+
+class LogRegClassifierConfig(BaseModel, extra="forbid"):
     """Configuration du classifieur de régression logistique.
 
     Attributes:
@@ -60,6 +63,7 @@ class LogRegClassifierConfig(BaseModel):
         max_iter: nombre maximum d'itérations pour l'optimisation.
         class_weight: poids des classes pour l'optimisation.
     """
+
     alpha: NonNegativeFloat
     l1_ratio: NonNegativeFloat = Field(ge=0.0, le=1.0)
     solver: Literal["lbfgs", "liblinear", "newton-cg", "newton-cholesky"]
@@ -83,7 +87,7 @@ class LogRegClassifierConfig(BaseModel):
         return self
 
 
-class BaselineModelConfig(BaseModel):
+class BaselineModelConfig(BaseModel, extra="forbid"):
     """Configuration du modèle de base TF-IDF + Régression logistique.
 
 
@@ -99,7 +103,7 @@ class BaselineModelConfig(BaseModel):
     classifier: LogRegClassifierConfig
 
 
-class DistilBertConfig(BaseModel):
+class DistilBertConfig(BaseModel, extra="forbid"):
     """Configuration du modèle DistilBERT.
 
     Attributes:
@@ -127,92 +131,55 @@ class DistilBertConfig(BaseModel):
     dropout: float = Field(ge=0.0, lt=1.0)
 
 
-class CalibrationConfig(BaseModel):
-    """Configuration de la calibration.
-
-    Attributes:
-        method: méthode de calibration à utiliser.
-        n_bins_ece: nombre de bins pour l'ECE.
-        fit_on_validation: active l'ajustement de la calibration sur
-            les données de validation.
-    """
-    method: Literal["temperature_scaling"]
-    n_bins_ece: PositiveInt
-    fit_on_validation: bool
-
-
-class PseudoLabelingConfig(BaseModel):
+class PseudoLabelingConfig(BaseModel, extra="forbid"):
     """Configuration du pseudo-labeling.
 
     Attributes:
-        mode: mode de pseudo-labeling à utiliser.
-        confidence_threshold: seuil de confiance pour le pseudo-labeling.
-        max_pseudo_labels_per_round: nombre maximal de pseudo-labels à générer
-            par round.
-        loss_weight: poids de la loss pour le pseudo-labeling.
-        re_label_each_round: active le relabeling à chaque round.
+        rounds: nombre de tours de self-training.
+        confidence_threshold: seuil de confiance de la variante threshold.
+        loss_weight: poids d'une pseudo-étiquette (une vraie étiquette vaut 1).
     """
 
-    mode: Literal["hard", "soft"]
-    confidence_threshold: float = Field(gt=0., le=1.)
-    max_pseudo_labels_per_round: PositiveInt
+    rounds: PositiveInt
+    confidence_threshold: float = Field(gt=0.0, le=1.0)
     loss_weight: PositiveFloat
-    re_label_each_round: bool
 
 
-class CalibrationBiasConfig(BaseModel):
-    """Configuration dédiée au biais de confirmation et de calibration.
+class CalibrationBiasConfig(BaseModel, extra="forbid"):
+    """Configuration dédiée au biais de confirmation et à la calibration.
 
     Attributes:
-        enabled: active le biais de confirmation et de calibration.
-        calibration: configuration de la calibration.
+        n_bins_ece: nombre de groupes de confiance pour l'ECE.
         pseudo_labeling: configuration du pseudo-labeling.
     """
 
-    enabled: bool
-    calibration: CalibrationConfig
+    n_bins_ece: PositiveInt
     pseudo_labeling: PseudoLabelingConfig
 
 
-class AcquisitionConfig(BaseModel):
-    """Configuration de l'acquisition d'informations.
+class AcquisitionConfig(BaseModel, extra="forbid"):
+    """Configuration des stratégies d'acquisition.
 
     Attributes:
-        strategy: stratégie d'acquisition d'informations.
-        alpha_uncertainty: coefficient de pondération de l'incertitude.
-        distance_metric: métrique de distance utilisée pour la sélection
-            des instances.
-        pool_subsample_size: taille du sous-échantillon du pool d'instances.
-        batch_mode: mode de batch pour la sélection des instances.
-        epsilon_tie_break: epsilon pour traiter l'égalité entre les instances.
+        alpha_uncertainty: part de l'incertitude dans la stratégie hybride.
+        pool_subsample_size: nombre de tweets du pool examinés par la
+            diversité et l'hybride.
     """
 
-    strategy: Literal["random", "entropy", "margin", "k_center", "hybrid"]
-    alpha_uncertainty: float = Field(gt=0.0, lt=1.0)
-    distance_metric: Literal["euclidean", "cosine", "manhattan", "minkowski"]
+    alpha_uncertainty: float = Field(ge=0.0, le=1.0)
     pool_subsample_size: PositiveInt
-    batch_mode: Literal["greedy", "top_k", "soft_sampling"]
-    epsilon_tie_break: PositiveFloat
 
 
-class TrainingLoopConfig(BaseModel):
+class TrainingLoopConfig(BaseModel, extra="forbid"):
     """Configuration de la boucle d'entraînement.
 
     Attributes:
         budgets: nombres d'étiquettes à tester, du plus petit au plus grand.
-        self_training_rounds_per_al_step: nombre de rounds de self-training
-            par étape d'AL.
-        reset_model_weights_each_step: active le réinitialisation des poids
-            du modèle à chaque étape.
         seeds: liste des graines pour la reproductibilité.
-        early_stopping_patience: patience pour l'arrêt anticipé.
     """
 
     budgets: list[PositiveInt] = Field(min_length=1)
-    self_training_rounds_per_al_step: PositiveInt
-    reset_model_weights_each_step: bool
     seeds: list[int]
-    early_stopping_patience: PositiveInt
 
     @model_validator(mode="after")
     def validate_budgets(self) -> Self:
@@ -231,6 +198,4 @@ def load_config[T: BaseModel](path: str, schema: type[T]) -> T:
     Returns:
         T: La configuration chargée.
     """
-    return schema.model_validate_json(
-        Path(path).read_text(encoding="utf-8")
-    )
+    return schema.model_validate_json(Path(path).read_text(encoding="utf-8"))
