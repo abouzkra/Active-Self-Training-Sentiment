@@ -1,15 +1,8 @@
 {
-  "enabled": true,
-  "calibration": {
-    "method": "temperature_scaling",
-    "n_bins_ece": 15,
-    "fit_on_validation": true
-  },
+  "n_bins_ece": 15,
   "pseudo_labeling": {
-    "mode": "hard",
-    "confidence_threshold": 0.9,
-    "max_pseudo_labels_per_round": 500,
-    "loss_weight": 0.5,
-    "re_label_each_round": true
+    "rounds": 3,
+    "confidence_threshold": 0.8,
+    "loss_weight": 0.3
   }
 }

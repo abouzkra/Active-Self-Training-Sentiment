@@ -1,3 +1,6 @@
+import pytest
+from pydantic import ValidationError
+
 from al_selftrain.model.tfidf_logreg import BaselineModel
 from al_selftrain.schema import (
     AcquisitionConfig,
@@ -23,3 +26,8 @@ def test_baseline_model_init() -> None:
 
 def test_distilbert_init() -> None:
     "Pas encore implémenté"
+
+
+def test_unknown_setting_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        AcquisitionConfig(alpha_uncertainty=0.5, pool_subsample_size=10, inconnu=1)

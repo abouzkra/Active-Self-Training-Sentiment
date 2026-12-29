@@ -126,6 +126,7 @@ class Pool:
         idx = np.asarray(candidate_indices, dtype=np.int64)
         if idx.size == 0 or max_per_round <= 0:
             self.clear_pseudo_labels()
+            return
         if not np.isin(idx, self.unlabeled).all():
             raise ValueError(
                 "Tous les candidats pseudo-labels doivent appartenir a U."

@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from al_selftrain.data.loader import load_data
 from al_selftrain.data.pool import Pool
 from al_selftrain.schema.data import Split
 
@@ -106,3 +107,10 @@ def test_training_arrays_tracks_pseudo_mask() -> None:
     assert len(texts) == len(labels) == len(is_pseudo) == 9 + 2
     assert int(is_pseudo.sum()) == 2
     assert int((~is_pseudo).sum()) == 9
+
+
+def test_random_start_has_three_classes() -> None:
+    train = load_data().train
+    for seed in range(5):
+        pool = Pool.from_split(train, 100, seed, stratified=False)
+        assert set(train.labels[pool.labeled]) == {0, 1, 2}
